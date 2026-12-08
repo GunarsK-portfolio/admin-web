@@ -2,8 +2,8 @@ import { authApi } from './authApi'
 
 export default {
   // Server sets cookies - no token handling needed
-  login(username, password) {
-    return authApi.post('/login', { username, password })
+  login(identifier, password) {
+    return authApi.post('/login', { identifier, password })
   },
   // Server clears cookies - no token handling needed
   logout() {
