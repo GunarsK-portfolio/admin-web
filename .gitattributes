@@ -1,0 +1,2 @@
+# LF everywhere so prettier and eslint on Windows checkouts do not produce CRLF diffs.
+* text=auto eol=lf

@@ -8,10 +8,9 @@ reviews:
   review_status: true
   collapse_walkthrough: false
   auto_review:
-    enabled: true
-    drafts: false
-  docstring:
     enabled: false
+    auto_incremental_review: false
+    drafts: false
   tools:
     eslint:
       enabled: true

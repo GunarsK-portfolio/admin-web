@@ -32,8 +32,8 @@ Admin panel for managing portfolio content built with Vue.js.
 
 ## Prerequisites
 
-- Node.js 22+ (LTS)
-- npm 11+
+- Node.js 24.18+
+- npm 12+
 
 ## Project Structure
 
@@ -84,7 +84,8 @@ admin-web/
 ### Using Docker Compose
 
 ```bash
-docker-compose up -d
+# From infrastructure directory
+docker compose up -d admin-web
 ```
 
 ### Local Development
@@ -130,7 +131,7 @@ task format              # Format code with Prettier
 task format:check        # Check code formatting
 
 # Security
-task security:audit      # Run npm security audit (high/critical only)
+task security:audit      # Run npm security audit (prod deps, high/critical only)
 
 # Docker
 task docker:build        # Build Docker image
@@ -204,21 +205,8 @@ Output is in the `dist/` directory.
 
 ## Deployment
 
-The app is containerized with nginx:
-
-```dockerfile
-# Build stage
-FROM node:22-alpine as build
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-RUN npm run build
-
-# Production stage
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
-```
+The `Dockerfile` builds the app and serves it with nginx as the non-root
+`nginx` user on port 8080.
 
 ## API Integration
 

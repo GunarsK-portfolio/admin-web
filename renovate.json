@@ -2,15 +2,26 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    ":dependencyDashboard",
     ":semanticCommits",
-    ":separateMajorReleases",
-    ":combinePatchMinorReleases",
-    ":label(frontend)"
+    ":label(frontend)",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
   ],
   "timezone": "Europe/Riga",
   "schedule": ["every weekend"],
+  "minimumReleaseAge": "7 days",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["every weekend"],
+    "automerge": true,
+    "automergeType": "pr",
+    "labels": ["dependencies", "automerge"]
+  },
   "packageRules": [
+    {
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
+    },
     {
       "matchUpdateTypes": ["patch"],
       "automerge": true,
@@ -20,12 +31,14 @@
     {
       "matchUpdateTypes": ["minor"],
       "matchDepTypes": ["dependencies"],
+      "minimumReleaseAge": "7 days",
       "groupName": "all minor dependencies",
       "labels": ["dependencies", "minor-update"]
     },
     {
       "matchUpdateTypes": ["minor"],
       "matchDepTypes": ["devDependencies"],
+      "minimumReleaseAge": "7 days",
       "groupName": "all minor devDependencies",
       "automerge": true,
       "automergeType": "pr",
@@ -38,6 +51,7 @@
     },
     {
       "matchPackageNames": ["vue", "naive-ui", "vite"],
+      "minimumReleaseAge": "7 days",
       "groupName": "core framework",
       "dependencyDashboardApproval": true,
       "labels": ["core", "manual-review"]
@@ -47,6 +61,11 @@
       "groupName": "GitHub Actions",
       "automerge": true,
       "labels": ["ci"]
+    },
+    {
+      "description": "Our own workflows skip the release-age wait",
+      "matchPackageNames": ["GunarsK-portfolio/workflows"],
+      "minimumReleaseAge": null
     }
   ],
   "rangeStrategy": "bump",
