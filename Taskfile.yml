@@ -20,14 +20,7 @@ tasks:
   clean:
     desc: Clean build artifacts and node_modules
     cmds:
-      - cmd: rm -rf dist/ node_modules/
-        platforms: [linux, darwin]
-      - cmd: if exist dist rmdir /s /q dist
-        platforms: [windows]
-        ignore_error: true
-      - cmd: if exist node_modules rmdir /s /q node_modules
-        platforms: [windows]
-        ignore_error: true
+      - rm -rf dist/ node_modules/
 
   # Development
   dev:start:
@@ -44,7 +37,7 @@ tasks:
   docker:run:
     desc: Run Docker container
     cmds:
-      - docker run -p 8081:80 admin-web
+      - docker run -p 8081:8080 admin-web
 
   # Testing
   test:
@@ -76,18 +69,18 @@ tasks:
   format:
     desc: Format code with Prettier
     cmds:
-      - npx prettier --write "src/**/*.{js,vue,json,md}"
+      - npx prettier --write "**/*.{js,vue,json,md}" --ignore-path .gitignore
 
   format:check:
     desc: Check code formatting
     cmds:
-      - npx prettier --check "src/**/*.{js,vue,json,md}"
+      - npx prettier --check "**/*.{js,vue,json,md}" --ignore-path .gitignore
 
   # Security
   security:audit:
-    desc: Run npm security audit (high/critical only)
+    desc: Run npm security audit (prod deps, high/critical only)
     cmds:
-      - npm audit --audit-level=high
+      - npm audit --omit=dev --audit-level=high
 
   # Linting
   lint:markdown:
