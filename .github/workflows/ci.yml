@@ -9,7 +9,7 @@ on:
 
 jobs:
   ci:
-    uses: GunarsK-portfolio/workflows/.github/workflows/web-ci.yml@91debd9e8ff9c4b367053ede646ce91544355861 # main
+    uses: GunarsK-portfolio/workflows/.github/workflows/web-ci.yml@f84106ee94e1e5959032ac66e617060d13475632 # main
     with:
       # The e2e stack's URLs, from infrastructure/.env.example
       build-args: |
