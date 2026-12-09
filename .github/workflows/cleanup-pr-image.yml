@@ -6,6 +6,6 @@ on:
 
 jobs:
   cleanup:
-    uses: GunarsK-portfolio/workflows/.github/workflows/cleanup-pr-image.yml@a70fc9313843551671115bb726cc7a03669ad25c # main
+    uses: GunarsK-portfolio/workflows/.github/workflows/cleanup-pr-image.yml@8f4eefe57b1e731b1ec1b01a34615439dca1b51c # main
     permissions:
       packages: write
