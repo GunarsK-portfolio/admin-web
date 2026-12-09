@@ -11,12 +11,12 @@ jobs:
   ci:
     uses: GunarsK-portfolio/workflows/.github/workflows/web-ci.yml@8f4eefe57b1e731b1ec1b01a34615439dca1b51c # main
     with:
-      # The e2e stack's URLs, from infrastructure/.env.example
+      # Same-origin API paths, routed by each environment's web origin
       build-args: |
-        VITE_API_URL=https://localhost:8443/admin-api/v1
-        VITE_AUTH_URL=https://localhost:8443/auth/v1
-        VITE_FILES_API_URL=https://localhost:8443/files-api/v1
-        VITE_MESSAGING_API_URL=https://localhost:8443/messaging-api/v1
+        VITE_API_URL=/admin-api/v1
+        VITE_AUTH_URL=/auth/v1
+        VITE_FILES_API_URL=/files-api/v1
+        VITE_MESSAGING_API_URL=/messaging-api/v1
     permissions:
       contents: read
       packages: write
