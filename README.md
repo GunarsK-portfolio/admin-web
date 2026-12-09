@@ -32,8 +32,8 @@ Admin panel for managing portfolio content built with Vue.js.
 
 ## Prerequisites
 
-- Node.js 24.18+
-- npm 12+
+- Node.js 26.13+
+- npm 12.2+
 
 ## Project Structure
 

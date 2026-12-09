@@ -5,7 +5,8 @@ import path from 'path'
 
 // Certificate configuration from environment variables
 const certDir =
-  process.env.VITE_CERT_DIR || path.resolve(__dirname, '../infrastructure/docker/traefik/certs')
+  process.env.VITE_CERT_DIR ||
+  path.resolve(import.meta.dirname, '../infrastructure/docker/traefik/certs')
 const certFile = process.env.VITE_CERT_FILE || 'localhost.crt'
 const keyFile = process.env.VITE_KEY_FILE || 'localhost.key'
 
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   build: {
