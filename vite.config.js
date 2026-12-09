@@ -14,6 +14,15 @@ const keyPath = path.join(certDir, keyFile)
 const certPath = path.join(certDir, certFile)
 const certExists = fs.existsSync(keyPath) && fs.existsSync(certPath)
 
+// The API paths are same-origin, so the dev server forwards them to the local Traefik gateway as the gateway's own origin
+const gateway = 'https://localhost:8443'
+const apiProxy = Object.fromEntries(
+  ['/admin-api/v1', '/auth/v1', '/files-api/v1', '/messaging-api/v1'].map((prefix) => [
+    prefix,
+    { target: gateway, changeOrigin: true, secure: false, headers: { origin: gateway } },
+  ])
+)
+
 export default defineConfig(({ mode }) => ({
   plugins: [vue()],
   resolve: {
@@ -35,5 +44,6 @@ export default defineConfig(({ mode }) => ({
           cert: fs.readFileSync(certPath),
         }
       : false,
+    proxy: apiProxy,
   },
 }))

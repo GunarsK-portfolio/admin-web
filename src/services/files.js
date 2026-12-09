@@ -13,9 +13,9 @@ function validateEnvironment() {
 }
 
 /**
- * Converts backend's relative URL to deployment-specific absolute URL
+ * Converts backend's file URL to the same-origin files-api path
  * @param {string} relativeUrl - Backend URL like /api/v1/files/portfolio-image/uuid.jpg
- * @returns {string} Absolute URL for current deployment
+ * @returns {string} Same-origin path like /files-api/v1/files/portfolio-image/uuid.jpg
  */
 function transformFileUrl(relativeUrl) {
   if (!relativeUrl || !relativeUrl.startsWith('/api/v1/files/')) {
@@ -29,11 +29,7 @@ function transformFileUrl(relativeUrl) {
   // Output: files/portfolio-image/uuid.jpg
   const filePath = relativeUrl.replace('/api/v1/', '')
 
-  // Construct absolute URL
-  // env.filesApiUrl examples:
-  //   - http://localhost:8085/api/v1
-  //   - https://localhost:8443/files-api/v1
-  // Result should be: baseUrl + '/' + filePath
+  // env.filesApiUrl is the same-origin base, e.g. /files-api/v1
   const baseUrl = env.filesApiUrl.endsWith('/') ? env.filesApiUrl.slice(0, -1) : env.filesApiUrl
   return `${baseUrl}/${filePath}`
 }
@@ -63,7 +59,7 @@ export default {
       },
     })
 
-    // Transform backend's relative URL to absolute URL
+    // Transform backend's file URL to the same-origin files-api path
     if (response.data?.url) {
       response.data.fileUrl = transformFileUrl(response.data.url)
     }

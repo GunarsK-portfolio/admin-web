@@ -194,6 +194,8 @@ if (canEdit(Resource.SKILLS)) {
 
 The development server runs on port 8081 and supports HTTPS if
 certificates are available in `../infrastructure/docker/traefik/certs/`.
+It forwards the API paths to the local stack at `https://localhost:8443`,
+so the infrastructure stack must be running.
 
 ## Building for Production
 
