@@ -36,8 +36,6 @@ export default [
     languageOptions: {
       globals: {
         process: 'readonly',
-        __dirname: 'readonly',
-        __filename: 'readonly',
       },
     },
   },
