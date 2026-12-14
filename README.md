@@ -158,11 +158,10 @@ See [.env.example](.env.example) for all available configuration options.
 
 The app uses JWT tokens from auth-service:
 
-1. Login via auth-service
-2. Store access & refresh tokens
-3. Automatically attach token to API requests
-4. Refresh token when expired
-5. Redirect to login on 401
+1. Login via auth-service, which sets httpOnly access and refresh cookies
+2. Send the cookies with every API request
+3. Refresh the access token on a 401 and retry the request
+4. Redirect to login when the refresh fails
 
 Auth logic is in `src/stores/auth.js` and `src/services/auth.js`.
 

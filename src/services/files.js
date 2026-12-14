@@ -4,15 +4,6 @@ import { env } from '../config/env'
 import { convertToWebP, blobToWebPFile } from '../utils/fileHelpers'
 
 /**
- * Validates that environment configuration is available
- */
-function validateEnvironment() {
-  if (!env.filesApiUrl) {
-    throw new Error('VITE_FILES_API_URL is not configured. Check your .env file.')
-  }
-}
-
-/**
  * Converts backend's file URL to the same-origin files-api path
  * @param {string} relativeUrl - Backend URL like /api/v1/files/portfolio-image/uuid.jpg
  * @returns {string} Same-origin path like /files-api/v1/files/portfolio-image/uuid.jpg
@@ -21,8 +12,6 @@ function transformFileUrl(relativeUrl) {
   if (!relativeUrl || !relativeUrl.startsWith('/api/v1/files/')) {
     return relativeUrl
   }
-
-  validateEnvironment()
 
   // Extract the file path after /api/v1/
   // Input: /api/v1/files/portfolio-image/uuid.jpg
