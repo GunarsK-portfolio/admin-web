@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: GunarsK-portfolio/workflows/.github/workflows/release.yml@d4ae426460490b67569a054b364c495af076734a # main
+    with:
+      # Same-origin API paths, routed by each environment's web origin
+      build-args: |
+        VITE_API_URL=/admin-api/v1
+        VITE_AUTH_URL=/auth/v1
+        VITE_FILES_API_URL=/files-api/v1
+        VITE_MESSAGING_API_URL=/messaging-api/v1
+    permissions:
+      contents: read
+      packages: write
+      actions: read
