@@ -28,7 +28,7 @@
     "pino-pretty": "^13.2.0",
     "vue": "^3.5.47",
     "vue-advanced-cropper": "^2.8.9",
-    "vue-router": "^5.6.1"
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
