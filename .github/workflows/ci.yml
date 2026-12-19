@@ -9,7 +9,7 @@ on:
 
 jobs:
   ci:
-    uses: GunarsK-portfolio/workflows/.github/workflows/web-ci.yml@d4ae426460490b67569a054b364c495af076734a # main
+    uses: GunarsK-portfolio/workflows/.github/workflows/web-ci.yml@9bba716146f2a5dbec43d7fe023ba9be9b7e9fbe # main
     with:
       # Same-origin API paths, routed by each environment's web origin
       build-args: |
