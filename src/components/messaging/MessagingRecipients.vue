@@ -26,7 +26,7 @@
       </n-form-item>
 
       <n-form-item label="Name" path="name">
-        <n-input v-model:value="form.name" placeholder="Optional display name" />
+        <n-input v-model:value="form.name" placeholder="Enter display name" />
       </n-form-item>
 
       <n-form-item label="Active" path="isActive">
@@ -95,7 +95,10 @@ const saving = ref(false)
 
 const rules = {
   email: [required('Email'), email()],
-  name: [{ max: 100, message: 'Name must be 100 characters or less', trigger: 'blur' }],
+  name: [
+    required('Name'),
+    { max: 100, message: 'Name must be 100 characters or less', trigger: 'blur' },
+  ],
 }
 
 const filteredRecipients = createSearchFilter(recipients, search, ['email', 'name'])
