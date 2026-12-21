@@ -40,7 +40,7 @@
       class="modal-medium"
     >
       <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
-        <n-collapse :default-expanded-names="['basic']">
+        <n-collapse :default-expanded-names="['basic', 'timeline']">
           <!-- Basic Information Section -->
           <n-collapse-item title="Basic Information" name="basic">
             <n-form-item label="Company" path="company">
