@@ -19,13 +19,12 @@
           :min-width="100"
           :min-height="100"
           image-restriction="fit-area"
-          @ready="ready = true"
         />
       </div>
 
       <n-space justify="end">
         <n-button @click="handleCancel">Cancel</n-button>
-        <n-button type="primary" :disabled="!ready" :loading="uploading" @click="handleCrop">
+        <n-button type="primary" :loading="uploading" @click="handleCrop">
           {{ confirmText }}
         </n-button>
       </n-space>
@@ -38,7 +37,6 @@ import { ref, watch, computed } from 'vue'
 import { NModal, NSpace, NButton } from 'naive-ui'
 import { Cropper, CircleStencil, RectangleStencil } from 'vue-advanced-cropper'
 import 'vue-advanced-cropper/dist/style.css'
-import { logger } from '../../utils/logger'
 
 const props = defineProps({
   show: {
@@ -80,15 +78,6 @@ const emit = defineEmits(['update:show', 'crop', 'cancel'])
 const isVisible = ref(props.show)
 const cropperRef = ref(null)
 const uploading = ref(false)
-// The cropper has no canvas to crop until its image has loaded
-const ready = ref(false)
-
-watch(
-  () => props.imageSrc,
-  () => {
-    ready.value = false
-  }
-)
 
 const stencilComponent = computed(() => {
   return props.circular ? CircleStencil : RectangleStencil
@@ -128,7 +117,7 @@ const handleCrop = async () => {
     )
   } catch (error) {
     uploading.value = false
-    logger.error('Failed to crop image', { error: error.message })
+    console.error('Failed to crop image:', error)
   }
 }
 </script>

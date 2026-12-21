@@ -2,7 +2,6 @@ import { filesApi } from './filesApi'
 import { validateRequired } from '../utils/validation'
 import { env } from '../config/env'
 import { convertToWebP, blobToWebPFile } from '../utils/fileHelpers'
-import { logger } from '../utils/logger'
 
 /**
  * Converts backend's file URL to the same-origin files-api path
@@ -28,13 +27,13 @@ export default {
   async uploadFile(file, fileType = 'portfolio-image') {
     let fileToUpload = file
 
-    // Convert images to WebP for better compression
-    if (file.type?.startsWith('image/')) {
+    // Convert images to WebP for better compression (except documents)
+    if (fileType !== 'document' && file.type?.startsWith('image/')) {
       try {
         const webpBlob = await convertToWebP(file, { quality: 0.85 })
         fileToUpload = blobToWebPFile(webpBlob, file.name)
       } catch (error) {
-        logger.warn('WebP conversion failed, uploading original file', { error: error.message })
+        console.warn('WebP conversion failed, uploading original file:', error)
         // Fall back to original file
       }
     }

@@ -1,18 +1,6 @@
 import { logger } from './logger'
 
 /**
- * Title of an entity's form modal: View for a reader, Edit for a saved record, Add for a new one
- * @param {string} entityName - Entity name, e.g. 'Theme'
- * @param {Object|null} editing - Editing item (a new one may hold only an uploaded file)
- * @param {boolean} canEdit - Whether the user may edit the entity
- * @returns {string} Modal title
- */
-export function modalTitle(entityName, editing, canEdit) {
-  if (!canEdit) return `View ${entityName}`
-  return editing?.id ? `Edit ${entityName}` : `Add ${entityName}`
-}
-
-/**
  * Creates a data loader function with standard error handling and logging
  * @param {Object} options - Configuration options
  * @param {import('vue').Ref} options.loading - Loading state ref
@@ -183,9 +171,7 @@ export function createSaveHandler(options) {
         logger.error(`Failed to reload ${entityName} after save`, { error: reloadError.message })
       }
     } catch (error) {
-      // A duplicate's message names the taken field, e.g. "slug already exists"
-      const duplicate = error.response?.status === 409 && error.response.data?.error
-      message.error(duplicate || `Failed to save ${entityName}`)
+      message.error(`Failed to save ${entityName}`)
       logger.error(`Failed to save ${entityName}`, { error: error.message })
     } finally {
       saving.value = false

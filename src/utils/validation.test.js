@@ -6,7 +6,6 @@ import {
   url,
   isValidHttpUrl,
   hexColor,
-  slug,
   dateAfter,
   validateRequired,
   normalizeString,
@@ -18,7 +17,7 @@ describe('validation utilities', () => {
       const rule = required('Name')
       expect(rule.required).toBe(true)
       expect(rule.message).toBe('Name is required')
-      expect(rule.trigger).toEqual(['input', 'blur'])
+      expect(rule.trigger).toBe('blur')
     })
 
     it('creates rule with custom trigger', () => {
@@ -119,24 +118,6 @@ describe('validation utilities', () => {
       expect(rule.pattern.test('FF5733')).toBe(false) // missing #
       expect(rule.pattern.test('#GGG')).toBe(false) // invalid chars
       expect(rule.pattern.test('#12345')).toBe(false) // wrong length
-    })
-  })
-
-  describe('slug', () => {
-    it('accepts lower-case words joined by single hyphens', () => {
-      const rule = slug()
-      expect(rule.pattern.test('portfolio')).toBe(true)
-      expect(rule.pattern.test('e-commerce-platform')).toBe(true)
-      expect(rule.pattern.test('v2')).toBe(true)
-    })
-
-    it('rejects capitals, spaces and stray hyphens', () => {
-      const rule = slug()
-      expect(rule.pattern.test('Portfolio')).toBe(false)
-      expect(rule.pattern.test('with space')).toBe(false)
-      expect(rule.pattern.test('two--hyphens')).toBe(false)
-      expect(rule.pattern.test('-leading')).toBe(false)
-      expect(rule.pattern.test('trailing-')).toBe(false)
     })
   })
 

@@ -17,7 +17,7 @@
   <n-modal
     v-model:show="showModal"
     preset="card"
-    :title="modalTitle('Recipient', editing, canEdit(Resource.RECIPIENTS))"
+    :title="editing ? 'Edit Recipient' : 'Add Recipient'"
     class="modal-small"
   >
     <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
@@ -65,12 +65,7 @@ import { required, email, validateForm } from '../../utils/validation'
 import { createActionsRenderer, stringSorter, dateSorter } from '../../utils/tableHelpers'
 import { toDateFormat } from '../../utils/dateHelpers'
 import { createSearchFilter } from '../../utils/filterHelpers'
-import {
-  createDataLoader,
-  createSaveHandler,
-  createDeleteHandler,
-  modalTitle,
-} from '../../utils/crudHelpers'
+import { createDataLoader, createSaveHandler, createDeleteHandler } from '../../utils/crudHelpers'
 import { useViewServices } from '../../composables/useViewServices'
 import { useModal } from '../../composables/useModal'
 import { useDataState } from '../../composables/useDataState'

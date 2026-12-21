@@ -243,6 +243,12 @@ describe('fileHelpers', () => {
       expect(FILE_VALIDATION.IMAGE.allowedTypes).toContain('image/jpeg')
       expect(FILE_VALIDATION.IMAGE.allowedTypes).toContain('image/webp')
     })
+
+    // DOCUMENT config: 10MB max, accepts PDF and Word documents
+    it('has correct DOCUMENT config', () => {
+      expect(FILE_VALIDATION.DOCUMENT.maxSize).toBe(10 * 1024 * 1024)
+      expect(FILE_VALIDATION.DOCUMENT.allowedTypes).toContain('application/pdf')
+    })
   })
 
   /**
@@ -289,10 +295,10 @@ describe('fileHelpers', () => {
 
   /**
    * Tests for createFileValidator factory function
-   * Creates Naive UI onBeforeUpload handler with automatic error messaging
+   * Creates Naive UI beforeUpload handler with automatic error messaging
    */
   describe('createFileValidator', () => {
-    // Returns a function suitable for Naive UI upload onBeforeUpload prop
+    // Returns a function suitable for Naive UI upload beforeUpload prop
     it('returns function that validates files', () => {
       const message = { error: vi.fn() }
       const validator = createFileValidator(FILE_VALIDATION.IMAGE, message)

@@ -17,7 +17,7 @@
   <n-modal
     v-model:show="showModal"
     preset="card"
-    :title="modalTitle('Theme', editing, canEdit(Resource.MINIATURES))"
+    :title="editing ? 'Edit Theme' : 'Add Theme'"
     class="modal-medium"
   >
     <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
@@ -36,32 +36,58 @@
 
       <n-form-item label="Cover Image" path="coverImageId">
         <n-space vertical class="full-width">
-          <ImageFile
-            v-if="currentCoverImage"
-            :file="currentCoverImage"
-            :removable="canEdit(Resource.MINIATURES)"
-            :removing="deletingCoverImage"
-            @remove="handleRemoveCoverImage"
-          >
-            <img
-              :src="addSourceToFileUrl(currentCoverImage.fileUrl || currentCoverImage.url)"
-              class="cover-preview"
-              alt="Cover image preview"
-            />
-          </ImageFile>
-          <ImageUpload
+          <div v-if="currentCoverImage">
+            <n-space vertical align="center">
+              <img
+                :src="addSourceToFileUrl(currentCoverImage.fileUrl || currentCoverImage.url)"
+                class="cover-preview"
+                alt="Cover image preview"
+              />
+              <n-text depth="3" class="file-info">
+                {{ currentCoverImage.fileName }} ({{ formatFileSize(currentCoverImage.fileSize) }})
+              </n-text>
+              <n-button
+                size="small"
+                type="error"
+                :loading="deletingCoverImage"
+                @click="handleRemoveCoverImage"
+              >
+                <template #icon>
+                  <n-icon><TrashOutline /></n-icon>
+                </template>
+                Remove Image
+              </n-button>
+            </n-space>
+          </div>
+          <n-upload
             v-if="canEdit(Resource.MINIATURES)"
             v-model:file-list="coverImageFileList"
             :custom-request="handleCoverImageUpload"
+            :before-upload="validateCoverImage"
+            :show-file-list="false"
             :max="1"
+            accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
             :disabled="uploadingCoverImage"
-            :text="
-              currentCoverImage
-                ? 'Click or drag to replace image'
-                : 'Click or drag image to this area to upload'
-            "
-            note="Image will be cropped to 2:1 ratio."
-          />
+          >
+            <n-upload-dragger>
+              <div class="upload-icon">
+                <n-icon size="48" :depth="3">
+                  <CloudUploadOutline />
+                </n-icon>
+              </div>
+              <n-text class="upload-text">
+                {{
+                  currentCoverImage
+                    ? 'Click or drag to replace image'
+                    : 'Click or drag image to this area to upload'
+                }}
+              </n-text>
+              <n-text depth="3" class="upload-hint">
+                Supported formats: JPEG, PNG, GIF, WebP (Max 10MB). Image will be cropped to 2:1
+                ratio.
+              </n-text>
+            </n-upload-dragger>
+          </n-upload>
         </n-space>
       </n-form-item>
 
@@ -99,21 +125,35 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { NSpace, NSpin, NDataTable, NModal, NForm, NFormItem, NInput, NInputNumber } from 'naive-ui'
-import { CreateOutline, TrashOutline, EyeOutline } from '@vicons/ionicons5'
+import {
+  NSpace,
+  NSpin,
+  NDataTable,
+  NModal,
+  NForm,
+  NFormItem,
+  NInput,
+  NInputNumber,
+  NUpload,
+  NUploadDragger,
+  NIcon,
+  NText,
+  NButton,
+} from 'naive-ui'
+import { CreateOutline, TrashOutline, CloudUploadOutline, EyeOutline } from '@vicons/ionicons5'
 import miniaturesService from '../../services/miniatures'
 import filesService from '../../services/files'
 import { required, validateForm } from '../../utils/validation'
 import { addSourceToFileUrl } from '../../utils/fileUrl'
-import { createFileDeleteHandler } from '../../utils/fileHelpers'
+import {
+  formatFileSize,
+  FILE_VALIDATION,
+  createFileValidator,
+  createFileDeleteHandler,
+} from '../../utils/fileHelpers'
 import { createActionsRenderer, stringSorter, numberSorter } from '../../utils/tableHelpers'
 import { createSearchFilter } from '../../utils/filterHelpers'
-import {
-  createDataLoader,
-  createSaveHandler,
-  createDeleteHandler,
-  modalTitle,
-} from '../../utils/crudHelpers'
+import { createDataLoader, createSaveHandler, createDeleteHandler } from '../../utils/crudHelpers'
 import { logger } from '../../utils/logger'
 import { useViewServices } from '../../composables/useViewServices'
 import { useModal } from '../../composables/useModal'
@@ -123,8 +163,6 @@ import SearchInput from '../shared/SearchInput.vue'
 import AddButton from '../shared/AddButton.vue'
 import ModalFooter from '../shared/ModalFooter.vue'
 import ImageCropperModal from '../shared/ImageCropperModal.vue'
-import ImageFile from '../shared/ImageFile.vue'
-import ImageUpload from '../shared/ImageUpload.vue'
 
 // Services
 const { message, dialog } = useViewServices()
@@ -243,6 +281,8 @@ const handleRemoveCoverImage = createFileDeleteHandler({
   logger,
   checkPermission: () => canEdit(Resource.MINIATURES),
 })
+
+const validateCoverImage = createFileValidator(FILE_VALIDATION.IMAGE, message)
 
 const handleSave = createSaveHandler({
   formRef,

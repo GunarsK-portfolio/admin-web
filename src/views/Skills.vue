@@ -58,7 +58,7 @@
     <n-modal
       v-model:show="showSkillModal"
       preset="card"
-      :title="modalTitle('Skill', editingSkill, canEdit(Resource.SKILLS))"
+      :title="editingSkill ? 'Edit Skill' : 'Add Skill'"
       class="modal-small"
     >
       <n-form ref="skillFormRef" :model="skillForm" :rules="skillRules" label-placement="top">
@@ -109,7 +109,7 @@
     <n-modal
       v-model:show="showTypeModal"
       preset="card"
-      :title="modalTitle('Skill Type', editingType, canEdit(Resource.SKILLS))"
+      :title="editingType ? 'Edit Skill Type' : 'Add Skill Type'"
       class="modal-small"
     >
       <n-form ref="typeFormRef" :model="typeForm" :rules="typeRules" label-placement="top">
@@ -185,12 +185,7 @@ import skillsService from '../services/skills'
 import { required, requiredNumber, validateForm } from '../utils/validation'
 import { stringSorter, createActionsRenderer } from '../utils/tableHelpers'
 import { createSearchFilter } from '../utils/filterHelpers'
-import {
-  createDataLoader,
-  createSaveHandler,
-  createDeleteHandler,
-  modalTitle,
-} from '../utils/crudHelpers'
+import { createDataLoader, createSaveHandler, createDeleteHandler } from '../utils/crudHelpers'
 
 const { message, dialog } = useViewServices()
 const { canRead, canEdit, canDelete, Resource } = usePermissions()

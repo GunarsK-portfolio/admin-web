@@ -1,14 +1,7 @@
 /* global Blob */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
-import { logger } from '../../utils/logger'
 import ImageCropperModal from './ImageCropperModal.vue'
-
-vi.mock('../../utils/logger', () => ({
-  logger: {
-    error: vi.fn(),
-  },
-}))
 
 // Mock vue-advanced-cropper
 vi.mock('vue-advanced-cropper', () => ({
@@ -69,20 +62,6 @@ describe('ImageCropperModal', () => {
     it('renders component successfully', () => {
       const wrapper = createWrapper()
       expect(wrapper.exists()).toBe(true)
-    })
-
-    it('allows the crop only once the image has loaded, again for a new image', async () => {
-      const wrapper = shallowMount(ImageCropperModal, {
-        props: { show: true, imageSrc: 'data:image/png;base64,test' },
-        global: { renderStubDefaultSlot: true },
-      })
-      expect(wrapper.vm.ready).toBe(false)
-
-      await wrapper.findComponent({ name: 'Cropper' }).vm.$emit('ready')
-      expect(wrapper.vm.ready).toBe(true)
-
-      await wrapper.setProps({ imageSrc: 'data:image/png;base64,other' })
-      expect(wrapper.vm.ready).toBe(false)
     })
 
     it('has default props values', () => {
@@ -240,6 +219,7 @@ describe('ImageCropperModal', () => {
 
     it('handles crop error gracefully', async () => {
       const wrapper = createWrapper()
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
       wrapper.vm.cropperRef = {
         getResult: () => {
           throw new Error('Crop failed')
@@ -249,7 +229,8 @@ describe('ImageCropperModal', () => {
       await wrapper.vm.handleCrop()
 
       expect(wrapper.vm.uploading).toBe(false)
-      expect(logger.error).toHaveBeenCalledWith('Failed to crop image', { error: 'Crop failed' })
+      expect(consoleSpy).toHaveBeenCalledWith('Failed to crop image:', expect.any(Error))
+      consoleSpy.mockRestore()
     })
   })
 })

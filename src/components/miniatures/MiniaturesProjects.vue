@@ -17,7 +17,7 @@
   <n-modal
     v-model:show="showModal"
     preset="card"
-    :title="modalTitle('Project', editing, canEdit(Resource.MINIATURES))"
+    :title="editing ? 'Edit Project' : 'Add Project'"
     class="modal-large"
   >
     <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
@@ -170,14 +170,28 @@
             <n-empty v-else description="No images uploaded yet" size="small" />
 
             <!-- Upload Section (only for users with edit permission) -->
-            <ImageUpload
+            <n-upload
               v-if="canEdit(Resource.MINIATURES)"
               v-model:file-list="fileList"
               :custom-request="handleImageUpload"
+              :before-upload="validateImageFile"
+              :show-file-list="false"
+              accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
               :disabled="uploadingImage"
               multiple
-              text="Click or drag images to upload"
-            />
+            >
+              <n-upload-dragger>
+                <div class="upload-icon">
+                  <n-icon size="48" :depth="3">
+                    <CloudUploadOutline />
+                  </n-icon>
+                </div>
+                <n-text class="upload-text"> Click or drag images to upload </n-text>
+                <n-text depth="3" class="upload-hint">
+                  Supported formats: JPEG, PNG, GIF, WebP (Max 10MB)
+                </n-text>
+              </n-upload-dragger>
+            </n-upload>
           </n-space>
         </n-collapse-item>
       </n-collapse>
@@ -212,25 +226,23 @@ import {
   NCollapseItem,
   NGrid,
   NFormItemGi,
+  NUpload,
+  NUploadDragger,
   NImage,
   NEmpty,
   NButton,
   NIcon,
+  NText,
 } from 'naive-ui'
-import { CreateOutline, TrashOutline, EyeOutline } from '@vicons/ionicons5'
+import { CreateOutline, TrashOutline, CloudUploadOutline, EyeOutline } from '@vicons/ionicons5'
 import filesService from '../../services/files'
 import miniaturesService from '../../services/miniatures'
 import { required, validateForm } from '../../utils/validation'
 import { createActionsRenderer, stringSorter, numberSorter } from '../../utils/tableHelpers'
 import { toDateFormat } from '../../utils/dateHelpers'
 import { createSearchFilter } from '../../utils/filterHelpers'
-import {
-  createDataLoader,
-  createSaveHandler,
-  createDeleteHandler,
-  modalTitle,
-} from '../../utils/crudHelpers'
-import { logger } from '../../utils/logger'
+import { createDataLoader, createSaveHandler, createDeleteHandler } from '../../utils/crudHelpers'
+import { createFileValidator, FILE_VALIDATION } from '../../utils/fileHelpers'
 import { useViewServices } from '../../composables/useViewServices'
 import { useModal } from '../../composables/useModal'
 import { useDataState } from '../../composables/useDataState'
@@ -238,7 +250,6 @@ import { usePermissions } from '../../composables/usePermissions'
 import SearchInput from '../shared/SearchInput.vue'
 import AddButton from '../shared/AddButton.vue'
 import ModalFooter from '../shared/ModalFooter.vue'
-import ImageUpload from '../shared/ImageUpload.vue'
 
 // Services
 const { message, dialog } = useViewServices()
@@ -277,6 +288,9 @@ const projectImages = computed(() => editing.value?.images || [])
 const uploadingImage = ref(false)
 const deletingImage = ref(null)
 const fileList = ref([])
+
+// Image validation
+const validateImageFile = createFileValidator(FILE_VALIDATION.IMAGE, message)
 
 const difficultyOptions = [
   { label: 'Beginner', value: 'Beginner' },
@@ -450,10 +464,7 @@ async function handleImageUpload({ file }) {
     // Refresh only the updated project
     await refreshProject(editing.value.id)
   } catch (error) {
-    logger.error('Failed to upload image', {
-      error: error.message,
-      status: error.response?.status,
-    })
+    console.error('Failed to upload image:', error)
     message.error(error.response?.data?.error || 'Failed to upload image')
   } finally {
     uploadingImage.value = false
@@ -475,10 +486,7 @@ async function handleDeleteImage(imageId) {
     // Refresh only the updated project
     await refreshProject(editing.value.id)
   } catch (error) {
-    logger.error('Failed to delete image', {
-      error: error.message,
-      status: error.response?.status,
-    })
+    console.error('Failed to delete image:', error)
     message.error(error.response?.data?.error || 'Failed to delete image')
   } finally {
     deletingImage.value = null
@@ -563,6 +571,21 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.upload-icon {
+  margin-bottom: 12px;
+}
+
+.upload-text {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.upload-hint {
+  display: block;
+  font-size: 14px;
 }
 
 .form-hint {

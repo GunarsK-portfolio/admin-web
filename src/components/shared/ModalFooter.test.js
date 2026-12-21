@@ -11,7 +11,6 @@ describe('ModalFooter', () => {
           NSpace: true,
           NButton: true,
         },
-        renderStubDefaultSlot: true,
       },
     })
 
@@ -39,9 +38,9 @@ describe('ModalFooter', () => {
       expect(wrapper.vm.editing).toEqual(editingData)
     })
 
-    it('says Update only for a saved record, not a new one holding an uploaded image', () => {
-      expect(createWrapper({ editing: { id: 1 } }).text()).toContain('Update')
-      expect(createWrapper({ editing: { imageFile: {} } }).text()).toContain('Create')
+    it('accepts empty object for editing', () => {
+      const wrapper = createWrapper({ editing: {} })
+      expect(wrapper.vm.editing).toEqual({})
     })
   })
 

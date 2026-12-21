@@ -1,12 +1,10 @@
-import { SLUG_PATTERN } from './slug'
-
 /**
  * Creates required field validation rule
  * @param {string} fieldName - Field name for error message
- * @param {string|string[]} trigger - Validation trigger event(s); by default the error clears as the field is filled
+ * @param {string} trigger - Validation trigger event
  * @returns {Object} Naive UI validation rule
  */
-export const required = (fieldName, trigger = ['input', 'blur']) => ({
+export const required = (fieldName, trigger = 'blur') => ({
   required: true,
   message: `${fieldName} is required`,
   trigger,
@@ -88,17 +86,6 @@ export function isValidHttpUrl(urlString) {
 export const hexColor = (trigger = 'blur') => ({
   pattern: /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
   message: 'Please enter a valid hex color (e.g., #FF5733 or #F57)',
-  trigger,
-})
-
-/**
- * Creates slug validation rule
- * @param {string} trigger - Validation trigger event
- * @returns {Object} Naive UI validation rule
- */
-export const slug = (trigger = 'blur') => ({
-  pattern: SLUG_PATTERN,
-  message: 'Use lower-case letters and digits, words joined by single hyphens',
   trigger,
 })
 

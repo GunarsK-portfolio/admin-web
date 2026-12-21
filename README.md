@@ -12,7 +12,7 @@ Admin panel for managing portfolio content built with Vue.js.
 - Full CRUD for skills, work experience, certifications, portfolio projects,
   and miniatures
 - Messaging management (recipients CRUD, contact messages viewing)
-- Profile management with avatar upload
+- Profile management with avatar and resume uploads
 - Image upload management with cropping
 - Protected routes with authentication
 - Responsive design with Naive UI
@@ -70,8 +70,6 @@ admin-web/
 - `SearchInput` - Reusable search with icon
 - `AddButton` - Standard add button
 - `ModalFooter` - Modal cancel/save footer
-- `ImageUpload` - Image drop area that checks files against the image rules
-- `ImageFile` - Uploaded image with its name, size and remove button
 
 **CRUD Helpers** (`src/utils/`):
 
@@ -217,7 +215,7 @@ The app connects to four backend services:
 
 - **auth-service**: Authentication (login, refresh, logout)
 - **admin-api**: Portfolio content management (CRUD operations)
-- **files-api**: File upload/download (images, avatars)
+- **files-api**: File upload/download (images, avatars, resumes)
 - **messaging-api**: Contact form recipients and messages
 
 API service configuration is in `src/services/`.

@@ -36,7 +36,7 @@
     <n-modal
       v-model:show="showModal"
       preset="card"
-      :title="modalTitle('Work Experience', editing, canEdit(Resource.EXPERIENCE))"
+      :title="editing ? 'Edit Work Experience' : 'Add Work Experience'"
       class="modal-medium"
     >
       <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
@@ -139,12 +139,7 @@ import { required, dateAfter, validateForm } from '../utils/validation'
 import { createActionsRenderer, createDateRangeRenderer, stringSorter } from '../utils/tableHelpers'
 import { toMonthFormat, fromMonthFormat } from '../utils/dateHelpers'
 import { createSearchFilter } from '../utils/filterHelpers'
-import {
-  createDataLoader,
-  createSaveHandler,
-  createDeleteHandler,
-  modalTitle,
-} from '../utils/crudHelpers'
+import { createDataLoader, createSaveHandler, createDeleteHandler } from '../utils/crudHelpers'
 
 const { message, dialog } = useViewServices()
 const { canRead, canEdit, canDelete, Resource } = usePermissions()

@@ -16,4 +16,11 @@ export default {
   deleteProfileAvatar() {
     return api.delete('/portfolio/profile/avatar')
   },
+  updateProfileResume(fileId) {
+    validateRequired(fileId, 'File ID')
+    return api.put('/portfolio/profile/resume', { fileId })
+  },
+  deleteProfileResume() {
+    return api.delete('/portfolio/profile/resume')
+  },
 }
