@@ -2,7 +2,7 @@
   <n-space justify="end">
     <n-button @click="$emit('cancel')">{{ canSave ? 'Cancel' : 'Close' }}</n-button>
     <n-button v-if="canSave" type="primary" :loading="loading" @click="$emit('save')">
-      {{ editing ? 'Update' : 'Create' }}
+      {{ editing?.id ? 'Update' : 'Create' }}
     </n-button>
   </n-space>
 </template>

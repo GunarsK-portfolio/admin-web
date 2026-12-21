@@ -17,8 +17,8 @@
   <n-modal
     v-model:show="showModal"
     preset="card"
-    :title="editing ? 'Edit Paint' : 'Add Paint'"
-    :aria-label="editing ? 'Edit Paint' : 'Add Paint'"
+    :title="modalTitle('Paint', editing, canEdit(Resource.MINIATURES))"
+    :aria-label="modalTitle('Paint', editing, canEdit(Resource.MINIATURES))"
     class="modal-medium"
   >
     <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
@@ -81,7 +81,12 @@ import miniaturesService from '../../services/miniatures'
 import { required, hexColor, validateForm } from '../../utils/validation'
 import { createActionsRenderer, stringSorter } from '../../utils/tableHelpers'
 import { createSearchFilter } from '../../utils/filterHelpers'
-import { createDataLoader, createSaveHandler, createDeleteHandler } from '../../utils/crudHelpers'
+import {
+  createDataLoader,
+  createSaveHandler,
+  createDeleteHandler,
+  modalTitle,
+} from '../../utils/crudHelpers'
 import { useViewServices } from '../../composables/useViewServices'
 import { useModal } from '../../composables/useModal'
 import { useDataState } from '../../composables/useDataState'

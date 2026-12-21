@@ -102,20 +102,6 @@ export const FILE_VALIDATION = {
     allowedTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
     typeLabel: 'JPEG, PNG, GIF, WebP',
   },
-  PDF: {
-    maxSize: 5 * 1024 * 1024, // 5MB
-    allowedTypes: ['application/pdf'],
-    typeLabel: 'PDF',
-  },
-  DOCUMENT: {
-    maxSize: 10 * 1024 * 1024, // 10MB
-    allowedTypes: [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    ],
-    typeLabel: 'PDF, DOC, DOCX',
-  },
 }
 
 /**
@@ -151,10 +137,10 @@ export function validateFile(file, config) {
 }
 
 /**
- * Creates a beforeUpload handler for Naive UI upload component
+ * Creates an onBeforeUpload handler for Naive UI upload component
  * @param {Object} config - Validation configuration (from FILE_VALIDATION)
  * @param {Object} message - Naive UI message instance
- * @returns {Function} beforeUpload handler function
+ * @returns {Function} onBeforeUpload handler function
  */
 export function createFileValidator(config, message) {
   return ({ file }) => {
@@ -176,7 +162,7 @@ export function createFileValidator(config, message) {
  * @param {import('vue').Ref} options.editing - Editing object ref (optional, for displaying uploaded file)
  * @param {Function} options.service - File upload service method
  * @param {Function} options.message - Naive UI message instance
- * @param {string} options.fileType - File type identifier (e.g., 'portfolio-image', 'avatar', 'resume')
+ * @param {string} options.fileType - File type identifier ('portfolio-image' or 'miniature-image')
  * @param {string} options.fileIdField - Form field name for file ID (e.g., 'imageFileId', 'avatarFileId')
  * @param {string} options.fileObjectField - Editing object field name (e.g., 'imageFile', 'avatarFile')
  * @param {Function} options.logger - Logger instance for tracking operations
@@ -262,7 +248,7 @@ export function createFileUploadHandler(options) {
  * @param {Function} options.message - Naive UI message instance
  * @param {string} options.fileIdField - Form field name for file ID (e.g., 'imageFileId', 'avatarFileId')
  * @param {string} options.fileObjectField - Editing object field name (e.g., 'imageFile', 'avatarFile')
- * @param {string} options.entityName - Entity name for logging (e.g., 'image', 'avatar', 'resume')
+ * @param {string} options.entityName - Entity name for logging (e.g., 'image', 'avatar')
  * @param {Function} options.logger - Logger instance for tracking operations
  * @param {Function} [options.checkPermission] - Optional permission check function, returns true if allowed
  * @returns {Function} Async delete handler function
