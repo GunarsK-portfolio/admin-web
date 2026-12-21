@@ -9,8 +9,9 @@ on:
 
 jobs:
   ci:
-    uses: GunarsK-portfolio/workflows/.github/workflows/web-ci.yml@9bba716146f2a5dbec43d7fe023ba9be9b7e9fbe # main
+    uses: GunarsK-portfolio/workflows/.github/workflows/web-ci.yml@a41a05040bd4ebdbb1c661fb62bf55c1c5c5d305 # main
     with:
+      e2e: true
       # Same-origin API paths, routed by each environment's web origin
       build-args: |
         VITE_API_URL=/admin-api/v1
