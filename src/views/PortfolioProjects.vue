@@ -33,7 +33,7 @@
     <n-modal
       v-model:show="showModal"
       preset="card"
-      :title="editing ? 'Edit Project' : 'Add Project'"
+      :title="modalTitle('Project', editing, canEdit(Resource.PROJECTS))"
       class="modal-large"
     >
       <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
@@ -46,6 +46,16 @@
                 placeholder="Enter project title"
                 maxlength="200"
                 show-count
+              />
+            </n-form-item>
+
+            <n-form-item ref="slugItemRef" label="Slug" path="slug">
+              <n-input
+                v-model:value="form.slug"
+                placeholder="e.g., portfolio-website"
+                :maxlength="SLUG_MAX_LENGTH"
+                show-count
+                @update:value="form.slugLocked = true"
               />
             </n-form-item>
 
@@ -90,79 +100,44 @@
           <!-- Links & Media Section -->
           <n-collapse-item title="Links & Media" name="links">
             <n-grid :cols="2" :x-gap="16">
-              <n-form-item-gi
-                label="GitHub URL"
-                path="githubUrl"
-                :validation-status="getUrlValidation(form.githubUrl)"
-              >
+              <n-form-item-gi label="GitHub URL" path="githubUrl">
                 <n-input v-model:value="form.githubUrl" placeholder="https://github.com/..." />
               </n-form-item-gi>
 
-              <n-form-item-gi
-                label="Live Demo URL"
-                path="liveUrl"
-                :validation-status="getUrlValidation(form.liveUrl)"
-              >
+              <n-form-item-gi label="Live Demo URL" path="liveUrl">
                 <n-input v-model:value="form.liveUrl" placeholder="https://..." />
               </n-form-item-gi>
             </n-grid>
 
             <n-form-item label="Project Image" path="imageFileId">
               <n-space vertical class="full-width">
-                <div v-if="currentProjectImage">
-                  <n-space vertical align="center">
-                    <n-avatar
-                      :size="120"
-                      :src="
-                        addSourceToFileUrl(currentProjectImage.fileUrl || currentProjectImage.url)
-                      "
-                    />
-                    <n-text depth="3" class="file-info">
-                      {{ currentProjectImage.fileName }} ({{
-                        formatFileSize(currentProjectImage.fileSize)
-                      }})
-                    </n-text>
-                    <n-button
-                      size="small"
-                      type="error"
-                      :loading="deletingImage"
-                      @click="handleRemoveImage"
-                    >
-                      <template #icon>
-                        <n-icon><TrashOutline /></n-icon>
-                      </template>
-                      Remove Image
-                    </n-button>
-                  </n-space>
-                </div>
-                <n-upload
+                <ImageFile
+                  v-if="currentProjectImage"
+                  :file="currentProjectImage"
+                  :removable="canEdit(Resource.PROJECTS)"
+                  :removing="deletingImage"
+                  @remove="handleRemoveImage"
+                >
+                  <n-avatar
+                    :size="120"
+                    object-fit="cover"
+                    :src="
+                      addSourceToFileUrl(currentProjectImage.fileUrl || currentProjectImage.url)
+                    "
+                  />
+                </ImageFile>
+                <ImageUpload
                   v-if="canEdit(Resource.PROJECTS)"
                   v-model:file-list="imageFileList"
                   :custom-request="handleImageUpload"
-                  :before-upload="createFileValidator(FILE_VALIDATION.IMAGE, message)"
-                  :show-file-list="false"
                   :max="1"
-                  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
                   :disabled="uploadingImage"
-                >
-                  <n-upload-dragger>
-                    <div class="upload-icon">
-                      <n-icon size="48" :depth="3">
-                        <CloudUploadOutline />
-                      </n-icon>
-                    </div>
-                    <n-text class="upload-text">
-                      {{
-                        currentProjectImage
-                          ? 'Click or drag to replace image'
-                          : 'Click or drag image to this area to upload'
-                      }}
-                    </n-text>
-                    <n-text depth="3" class="upload-hint">
-                      Supported formats: JPEG, PNG, GIF, WebP (Max 10MB)
-                    </n-text>
-                  </n-upload-dragger>
-                </n-upload>
+                  :text="
+                    currentProjectImage
+                      ? 'Click or drag to replace image'
+                      : 'Click or drag image to this area to upload'
+                  "
+                />
               </n-space>
             </n-form-item>
           </n-collapse-item>
@@ -297,37 +272,34 @@ import {
   NDatePicker,
   NSwitch,
   NDynamicInput,
-  NUpload,
-  NUploadDragger,
-  NIcon,
-  NText,
   NAvatar,
-  NButton,
   NCollapse,
   NCollapseItem,
 } from 'naive-ui'
-import { CreateOutline, TrashOutline, CloudUploadOutline, EyeOutline } from '@vicons/ionicons5'
+import { CreateOutline, TrashOutline, EyeOutline } from '@vicons/ionicons5'
 import BackButton from '../components/shared/BackButton.vue'
 import SearchInput from '../components/shared/SearchInput.vue'
 import AddButton from '../components/shared/AddButton.vue'
 import ModalFooter from '../components/shared/ModalFooter.vue'
 import MarkdownEditor from '../components/shared/MarkdownEditor.vue'
+import ImageFile from '../components/shared/ImageFile.vue'
+import ImageUpload from '../components/shared/ImageUpload.vue'
 import portfolioProjectsService from '../services/portfolioProjects'
 import skillsService from '../services/skills'
 import filesService from '../services/files'
-import { required, validateForm } from '../utils/validation'
+import { required, slug, url, validateForm } from '../utils/validation'
+import { SLUG_MAX_LENGTH, slugify } from '../utils/slug'
 import { addSourceToFileUrl } from '../utils/fileUrl'
-import {
-  formatFileSize,
-  FILE_VALIDATION,
-  createFileValidator,
-  createFileUploadHandler,
-  createFileDeleteHandler,
-} from '../utils/fileHelpers'
+import { createFileUploadHandler, createFileDeleteHandler } from '../utils/fileHelpers'
 import { createActionsRenderer, stringSorter, numberSorter } from '../utils/tableHelpers'
 import { toDateFormat } from '../utils/dateHelpers'
 import { createSearchFilter } from '../utils/filterHelpers'
-import { createDataLoader, createSaveHandler, createDeleteHandler } from '../utils/crudHelpers'
+import {
+  createDataLoader,
+  createSaveHandler,
+  createDeleteHandler,
+  modalTitle,
+} from '../utils/crudHelpers'
 import { logger } from '../utils/logger'
 import { useViewServices } from '../composables/useViewServices'
 import { useModal } from '../composables/useModal'
@@ -349,6 +321,8 @@ const loadingSkills = ref(false)
 const { showModal, editing, form, formRef, openModal, closeModal, openEditModal, resetForm } =
   useModal({
     title: '',
+    slug: '',
+    slugLocked: false,
     category: null,
     description: '',
     longDescription: '',
@@ -368,6 +342,8 @@ const { showModal, editing, form, formRef, openModal, closeModal, openEditModal,
     displayOrder: 0,
   })
 
+const slugItemRef = ref(null)
+
 // Saving state
 const saving = ref(false)
 
@@ -385,17 +361,6 @@ const skillOptions = computed(() =>
   }))
 )
 
-// URL validation helper
-function getUrlValidation(url) {
-  if (!url || url.trim() === '') return undefined
-  try {
-    new URL(url)
-    return 'success'
-  } catch {
-    return 'error'
-  }
-}
-
 const categoryOptions = [
   { label: 'Web Application', value: 'Web Application' },
   { label: 'Mobile Application', value: 'Mobile Application' },
@@ -411,6 +376,9 @@ const categoryOptions = [
 
 const rules = {
   title: [required('Project title')],
+  slug: [required('Slug'), slug()],
+  githubUrl: [url()],
+  liveUrl: [url()],
 }
 
 const filteredProjects = createSearchFilter(projects, search, [
@@ -439,6 +407,8 @@ const loadSkills = createDataLoader({
 function handleEdit(project) {
   openEditModal(project, (p) => ({
     title: p.title,
+    slug: p.slug,
+    slugLocked: true,
     category: p.category ?? null,
     description: p.description ?? '',
     longDescription: p.longDescription ?? '',
@@ -458,6 +428,18 @@ function handleEdit(project) {
     displayOrder: p.displayOrder ?? 0,
   }))
 }
+
+// A new project's slug follows its title until edited; a saved one's address never changes by itself
+watch(
+  () => form.value.title,
+  (title) => {
+    if (!form.value.slugLocked) {
+      form.value.slug = slugify(title)
+      // Naive UI validates only on the field's own events, so an error shown before the fill would stay
+      slugItemRef.value?.restoreValidation()
+    }
+  }
+)
 
 // Clear endDate when isOngoing is toggled on
 watch(
@@ -513,6 +495,7 @@ const handleSave = createSaveHandler({
   validateForm,
   transformPayload: (formData) => ({
     title: formData.title,
+    slug: formData.slug,
     category: formData.category ?? undefined,
     description: formData.description ?? undefined,
     longDescription: formData.longDescription ?? undefined,
@@ -600,28 +583,3 @@ onMounted(() => {
   loadSkills()
 })
 </script>
-
-<style scoped>
-.upload-icon {
-  margin-bottom: 8px;
-}
-
-.upload-text {
-  font-size: 16px;
-}
-
-.upload-hint {
-  font-size: 12px;
-  margin-top: 8px;
-  display: block;
-}
-
-.md-editor-custom {
-  width: 100%;
-  min-height: 200px;
-}
-
-.md-editor-custom :deep(.md-editor) {
-  border-radius: 4px;
-}
-</style>

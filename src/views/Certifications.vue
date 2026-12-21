@@ -37,7 +37,7 @@
     <n-modal
       v-model:show="showModal"
       preset="card"
-      :title="editing ? 'Edit Certification' : 'Add Certification'"
+      :title="modalTitle('Certification', editing, canEdit(Resource.CERTIFICATIONS))"
       class="modal-medium"
     >
       <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
@@ -133,7 +133,12 @@ import { required, dateAfter, url, validateForm, isValidHttpUrl } from '../utils
 import { createActionsRenderer, stringSorter, dateSorter } from '../utils/tableHelpers'
 import { toDateFormat } from '../utils/dateHelpers'
 import { createSearchFilter } from '../utils/filterHelpers'
-import { createDataLoader, createSaveHandler, createDeleteHandler } from '../utils/crudHelpers'
+import {
+  createDataLoader,
+  createSaveHandler,
+  createDeleteHandler,
+  modalTitle,
+} from '../utils/crudHelpers'
 import { useViewServices } from '../composables/useViewServices'
 import { useModal } from '../composables/useModal'
 import { useDataState } from '../composables/useDataState'

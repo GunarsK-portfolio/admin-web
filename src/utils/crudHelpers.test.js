@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ref } from 'vue'
-import { createDataLoader, createSaveHandler, createDeleteHandler } from './crudHelpers'
+import { createDataLoader, createSaveHandler, createDeleteHandler, modalTitle } from './crudHelpers'
 
 // Mock logger
 vi.mock('./logger', () => ({
@@ -248,6 +248,30 @@ describe('crudHelpers', () => {
       expect(defaultOptions.saving.value).toBe(false)
     })
 
+    it('shows the API message for a duplicate', async () => {
+      defaultOptions.service.create.mockRejectedValue(
+        Object.assign(new Error('Request failed'), {
+          response: { status: 409, data: { error: 'slug already exists' } },
+        })
+      )
+      const handler = createSaveHandler(defaultOptions)
+      await handler()
+
+      expect(mockMessage.error).toHaveBeenCalledWith('slug already exists')
+    })
+
+    it('keeps the generic message for other API errors', async () => {
+      defaultOptions.service.create.mockRejectedValue(
+        Object.assign(new Error('Request failed'), {
+          response: { status: 500, data: { error: 'failed to create portfolio project' } },
+        })
+      )
+      const handler = createSaveHandler(defaultOptions)
+      await handler()
+
+      expect(mockMessage.error).toHaveBeenCalledWith('Failed to save item')
+    })
+
     it('handles reload error gracefully', async () => {
       defaultOptions.onSuccess.mockRejectedValue(new Error('Reload failed'))
       const handler = createSaveHandler(defaultOptions)
@@ -295,6 +319,15 @@ describe('crudHelpers', () => {
       await handler()
 
       expect(defaultOptions.service.create).toHaveBeenCalled()
+    })
+  })
+
+  describe('modalTitle', () => {
+    it('says View to a reader, Edit for a saved record, Add for a new one', () => {
+      expect(modalTitle('Theme', { id: 1 }, false)).toBe('View Theme')
+      expect(modalTitle('Theme', { id: 1 }, true)).toBe('Edit Theme')
+      expect(modalTitle('Theme', null, true)).toBe('Add Theme')
+      expect(modalTitle('Theme', { coverImageFile: {} }, true)).toBe('Add Theme')
     })
   })
 

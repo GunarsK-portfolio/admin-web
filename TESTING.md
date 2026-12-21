@@ -25,29 +25,34 @@ task test:coverage
 
 ## Test Files
 
-19 test files, 316 tests
+24 test files, 338 tests
 
 | File                        | Tests | Coverage                                                                  |
 | --------------------------- | ----- | ------------------------------------------------------------------------- |
-| `crudHelpers.test.js`       | 33    | createDataLoader, createSaveHandler, deleteHandler, checkPermission       |
+| `crudHelpers.test.js`       | 36    | dataLoader, saveHandler, a 409's message, deleteHandler, modalTitle       |
 | `useErrorHandler.test.js`   | 33    | handleError, 401/403/404/500, network errors, retry mechanism             |
-| `auth.test.js`              | 32    | login/logout, checkAuthStatus, scopes, hasPermission, canRead/Edit/Delete |
-| `validation.test.js`        | 31    | required, email, url, hexColor, dateAfter                                 |
-| `fileHelpers.test.js`       | 25    | convertToWebP, blobToWebPFile, formatFileSize, validateFile               |
+| `validation.test.js`        | 33    | required, email, url, hexColor, slug, dateAfter                           |
+| `stores/auth.test.js`       | 32    | login/logout, checkAuthStatus, scopes, hasPermission, canRead/Edit/Delete |
+| `fileHelpers.test.js`       | 26    | convertToWebP, blobToWebPFile, validateFile, upload and delete errors     |
 | `tableHelpers.test.js`      | 21    | stringSorter, numberSorter, dateSorter, dateRange                         |
 | `AppSidebar.test.js`        | 20    | navigation, menu options, mobile/desktop modes, permissions               |
 | `useTheme.test.js`          | 17    | getStoredTheme, setStoredTheme, createThemeConfig                         |
 | `dateHelpers.test.js`       | 16    | toMonthFormat, fromMonthFormat, toDateFormat                              |
-| `ImageCropperModal.test.js` | 15    | props, visibility sync, stencil selection, crop/cancel handling           |
+| `ImageCropperModal.test.js` | 16    | props, crop once loaded, visibility sync, stencil, crop/cancel handling   |
 | `useModal.test.js`          | 14    | openModal, closeModal, openEditModal, resetForm                           |
 | `Login.test.js`             | 11    | initial state, handleLogin, form state management                         |
 | `tokenRefresh.test.js`      | 11    | refreshToken, 401 interceptor, request queueing, duplicate guard          |
-| `ModalFooter.test.js`       | 9     | default props, editing states, events, loading                            |
+| `ModalFooter.test.js`       | 9     | default props, Create or Update, events, loading                          |
 | `BackToTop.test.js`         | 8     | scroll behavior, scrollToTop, lifecycle hooks                             |
 | `BackButton.test.js`        | 6     | default props, custom props, route objects                                |
 | `useDataState.test.js`      | 6     | initial state, reactivity, loading flow                                   |
+| `slug.test.js`              | 5     | slugify: seed titles, separators, non-ASCII, length, empty                |
 | `SearchInput.test.js`       | 4     | default props, custom props, emits                                        |
 | `AddButton.test.js`         | 4     | label prop, click event, component rendering                              |
+| `PortfolioProjects.test.js` | 4     | the slug follows a new project's title until edited                       |
+| `ImageUpload.test.js`       | 3     | format hint and note, image types only, attributes reach the upload       |
+| `ImageFile.test.js`         | 2     | preview, name and size, Remove only when removable                        |
+| `services/auth.test.js`     | 1     | login posts the identifier and password                                   |
 
 ## Key Testing Patterns
 
@@ -143,11 +148,12 @@ vi.spyOn(document, 'createElement').mockImplementation((tag) => {
 
 ### Utility Functions (`src/utils/`)
 
-- Validation rules (required, email, url, hex colors, dateAfter)
+- Validation rules (required, email, url, hex colors, slug, dateAfter)
+- Slugs from titles (slugify)
 - Date formatting and parsing (toMonthFormat, fromMonthFormat, toDateFormat)
 - CRUD helpers (createDataLoader, createSaveHandler, createDeleteHandler)
 - Table helpers (string/number/date sorters, date range renderer)
-- File helpers (WebP conversion, file size formatting, file validation)
+- File helpers (WebP conversion, size formatting, validation, request errors)
 - String normalization
 
 ### Composables (`src/composables/`)
@@ -161,6 +167,7 @@ vi.spyOn(document, 'createElement').mockImplementation((tag) => {
 ### Services (`src/services/`)
 
 - `tokenRefresh` - Token refresh mechanism, 401 interceptor, request queueing
+- `auth` - Login request body
 
 ### Stores (`src/stores/`)
 
@@ -169,6 +176,7 @@ vi.spyOn(document, 'createElement').mockImplementation((tag) => {
 ### Views (`src/views/`)
 
 - `Login` - Login form, authentication handling
+- `PortfolioProjects` - Slug of a new and a saved project
 
 ### Components (`src/components/`)
 
@@ -178,6 +186,8 @@ vi.spyOn(document, 'createElement').mockImplementation((tag) => {
 - `BackToTop` - Scroll-to-top button
 - `ModalFooter` - Modal save/cancel actions
 - `ImageCropperModal` - Image cropping with vue-advanced-cropper
+- `ImageUpload` - Image drop area with the image rules
+- `ImageFile` - Uploaded image with its name, size and remove button
 - `AppSidebar` - Navigation sidebar with permission-based menu
 
 ## Test Structure
@@ -188,6 +198,7 @@ src/
 │   └── setup.js                  # Global test setup
 ├── utils/
 │   ├── validation.test.js
+│   ├── slug.test.js
 │   ├── dateHelpers.test.js
 │   ├── crudHelpers.test.js
 │   ├── tableHelpers.test.js
@@ -198,11 +209,13 @@ src/
 │   ├── useTheme.test.js
 │   └── useErrorHandler.test.js
 ├── services/
+│   ├── auth.test.js
 │   └── tokenRefresh.test.js
 ├── stores/
 │   └── auth.test.js
 ├── views/
-│   └── Login.test.js
+│   ├── Login.test.js
+│   └── PortfolioProjects.test.js
 └── components/
     ├── layout/
     │   └── AppSidebar.test.js
@@ -212,7 +225,9 @@ src/
         ├── BackButton.test.js
         ├── BackToTop.test.js
         ├── ModalFooter.test.js
-        └── ImageCropperModal.test.js
+        ├── ImageCropperModal.test.js
+        ├── ImageUpload.test.js
+        └── ImageFile.test.js
 ```
 
 ## Contributing Tests
