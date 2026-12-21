@@ -1,14 +1,14 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import fs from 'fs'
 import path from 'path'
 
-// Certificate configuration from environment variables
+// The dev server's certificate settings, from the shell or the .env files of its mode
+const env = loadEnv('development', process.cwd())
 const certDir =
-  process.env.VITE_CERT_DIR ||
-  path.resolve(import.meta.dirname, '../infrastructure/docker/traefik/certs')
-const certFile = process.env.VITE_CERT_FILE || 'localhost.crt'
-const keyFile = process.env.VITE_KEY_FILE || 'localhost.key'
+  env.VITE_CERT_DIR || path.resolve(import.meta.dirname, '../infrastructure/docker/traefik/certs')
+const certFile = env.VITE_CERT_FILE || 'localhost.crt'
+const keyFile = env.VITE_KEY_FILE || 'localhost.key'
 
 const keyPath = path.join(certDir, keyFile)
 const certPath = path.join(certDir, certFile)
