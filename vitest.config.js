@@ -4,6 +4,8 @@ import path from 'node:path'
 
 export default defineConfig({
   plugins: [vue()],
+  // GitHub has no .env, so a test that needs one must fail here too
+  envDir: false,
   test: {
     globals: true,
     environment: 'jsdom',
