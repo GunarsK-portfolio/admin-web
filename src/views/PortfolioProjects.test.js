@@ -23,6 +23,10 @@ vi.mock('../services/skills', () => ({
   default: { getAllSkills: vi.fn().mockResolvedValue({ data: [] }) },
 }))
 
+vi.mock('../services/files', () => ({
+  default: { uploadFile: vi.fn(), deleteFile: vi.fn() },
+}))
+
 // The view calls restoreValidation, which an automatic stub lacks
 const formStub = {
   methods: { restoreValidation() {} },

@@ -3,7 +3,8 @@
 ## Overview
 
 The admin-web uses Vitest with Vue Test Utils for unit testing Vue 3 components,
-composables, stores, and utility functions.
+composables, stores, and utility functions. Tests never read `.env`, as CI has
+none.
 
 ## Quick Commands
 
