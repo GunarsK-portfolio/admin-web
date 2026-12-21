@@ -6,6 +6,8 @@ import {
   FILE_VALIDATION,
   validateFile,
   createFileValidator,
+  createFileUploadHandler,
+  createFileDeleteHandler,
 } from './fileHelpers'
 
 describe('fileHelpers', () => {
@@ -322,6 +324,37 @@ describe('fileHelpers', () => {
       const result = validator({ file: { file } })
       expect(result).toBe(false)
       expect(message.error).toHaveBeenCalled()
+    })
+  })
+
+  describe('createFileUploadHandler and createFileDeleteHandler', () => {
+    const createOptions = (service) => ({
+      uploading: { value: false },
+      deleting: { value: false },
+      fileList: { value: [] },
+      form: { value: { imageFileId: 1 } },
+      editing: { value: null },
+      service,
+      message: { error: vi.fn() },
+      fileType: 'portfolio-image',
+      fileIdField: 'imageFileId',
+      fileObjectField: 'imageFile',
+      entityName: 'image',
+    })
+
+    it.each([
+      ['upload', createFileUploadHandler, 'Failed to upload file'],
+      ['delete', createFileDeleteHandler, 'Failed to remove image'],
+    ])("shows the API's reason for a refused %s, else its own", async (_, create, fallback) => {
+      const refused = createOptions(
+        vi.fn().mockRejectedValue({ response: { data: { error: 'invalid file type' } } })
+      )
+      await create(refused)({ file: { file: {} } })
+      expect(refused.message.error).toHaveBeenCalledWith('invalid file type')
+
+      const offline = createOptions(vi.fn().mockRejectedValue(new Error('Network Error')))
+      await create(offline)({ file: { file: {} } })
+      expect(offline.message.error).toHaveBeenCalledWith(fallback)
     })
   })
 })

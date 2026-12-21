@@ -226,7 +226,7 @@ export function createFileUploadHandler(options) {
       message.success('File uploaded successfully')
       return { file }
     } catch (error) {
-      message.error(`Failed to upload file: ${error.message || 'Unknown error'}`)
+      message.error(error.response?.data?.error || 'Failed to upload file')
       if (logger) {
         logger.error(`Failed to upload ${fileType}`, { error: error.message })
       }
@@ -308,7 +308,7 @@ export function createFileDeleteHandler(options) {
         `${entityName.charAt(0).toUpperCase() + entityName.slice(1)} removed successfully`
       )
     } catch (error) {
-      message.error(`Failed to remove ${entityName}: ${error.message || 'Unknown error'}`)
+      message.error(error.response?.data?.error || `Failed to remove ${entityName}`)
       if (logger) {
         logger.error(`Failed to delete ${entityName}`, { fileId, error: error.message })
       }

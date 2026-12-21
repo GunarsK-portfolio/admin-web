@@ -218,7 +218,7 @@ async function handleCoverImageCrop(croppedBlob) {
       error: error.message,
       status: error.response?.status,
     })
-    message.error('Failed to upload cover image')
+    message.error(error.response?.data?.error || 'Failed to upload cover image')
   } finally {
     uploadingCoverImage.value = false
     selectedImageSrc.value = ''

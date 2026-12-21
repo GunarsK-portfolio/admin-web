@@ -25,7 +25,7 @@ task test:coverage
 
 ## Test Files
 
-23 test files, 332 tests
+24 test files, 338 tests
 
 | File                        | Tests | Coverage                                                                  |
 | --------------------------- | ----- | ------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ task test:coverage
 | `useErrorHandler.test.js`   | 33    | handleError, 401/403/404/500, network errors, retry mechanism             |
 | `validation.test.js`        | 33    | required, email, url, hexColor, slug, dateAfter                           |
 | `stores/auth.test.js`       | 32    | login/logout, checkAuthStatus, scopes, hasPermission, canRead/Edit/Delete |
-| `fileHelpers.test.js`       | 24    | convertToWebP, blobToWebPFile, formatFileSize, validateFile               |
+| `fileHelpers.test.js`       | 26    | convertToWebP, blobToWebPFile, validateFile, upload and delete errors     |
 | `tableHelpers.test.js`      | 21    | stringSorter, numberSorter, dateSorter, dateRange                         |
 | `AppSidebar.test.js`        | 20    | navigation, menu options, mobile/desktop modes, permissions               |
 | `useTheme.test.js`          | 17    | getStoredTheme, setStoredTheme, createThemeConfig                         |
@@ -49,6 +49,7 @@ task test:coverage
 | `slug.test.js`              | 5     | slugify: seed titles, separators, non-ASCII, length, empty                |
 | `SearchInput.test.js`       | 4     | default props, custom props, emits                                        |
 | `AddButton.test.js`         | 4     | label prop, click event, component rendering                              |
+| `PortfolioProjects.test.js` | 4     | the slug follows a new project's title until edited                       |
 | `ImageUpload.test.js`       | 3     | format hint and note, image types only, attributes reach the upload       |
 | `ImageFile.test.js`         | 2     | preview, name and size, Remove only when removable                        |
 | `services/auth.test.js`     | 1     | login posts the identifier and password                                   |
@@ -152,7 +153,7 @@ vi.spyOn(document, 'createElement').mockImplementation((tag) => {
 - Date formatting and parsing (toMonthFormat, fromMonthFormat, toDateFormat)
 - CRUD helpers (createDataLoader, createSaveHandler, createDeleteHandler)
 - Table helpers (string/number/date sorters, date range renderer)
-- File helpers (WebP conversion, file size formatting, file validation)
+- File helpers (WebP conversion, size formatting, validation, request errors)
 - String normalization
 
 ### Composables (`src/composables/`)
@@ -175,6 +176,7 @@ vi.spyOn(document, 'createElement').mockImplementation((tag) => {
 ### Views (`src/views/`)
 
 - `Login` - Login form, authentication handling
+- `PortfolioProjects` - Slug of a new and a saved project
 
 ### Components (`src/components/`)
 
@@ -212,7 +214,8 @@ src/
 ├── stores/
 │   └── auth.test.js
 ├── views/
-│   └── Login.test.js
+│   ├── Login.test.js
+│   └── PortfolioProjects.test.js
 └── components/
     ├── layout/
     │   └── AppSidebar.test.js

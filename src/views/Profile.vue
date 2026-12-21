@@ -280,7 +280,7 @@ async function handleDeleteAvatar() {
       error: error.message,
       status: error.response?.status,
     })
-    message.error('Failed to remove avatar')
+    message.error(error.response?.data?.error || 'Failed to remove avatar')
   } finally {
     deletingAvatar.value = false
   }
@@ -320,7 +320,7 @@ async function handleAvatarCrop(croppedBlob) {
       error: error.message,
       status: error.response?.status,
     })
-    message.error('Failed to upload avatar')
+    message.error(error.response?.data?.error || 'Failed to upload avatar')
   } finally {
     uploadingAvatar.value = false
     selectedImageSrc.value = ''

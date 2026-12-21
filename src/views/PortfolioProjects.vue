@@ -55,6 +55,7 @@
                 placeholder="e.g., portfolio-website"
                 :maxlength="SLUG_MAX_LENGTH"
                 show-count
+                @update:value="form.slugLocked = true"
               />
             </n-form-item>
 
@@ -321,6 +322,7 @@ const { showModal, editing, form, formRef, openModal, closeModal, openEditModal,
   useModal({
     title: '',
     slug: '',
+    slugLocked: false,
     category: null,
     description: '',
     longDescription: '',
@@ -406,6 +408,7 @@ function handleEdit(project) {
   openEditModal(project, (p) => ({
     title: p.title,
     slug: p.slug,
+    slugLocked: true,
     category: p.category ?? null,
     description: p.description ?? '',
     longDescription: p.longDescription ?? '',
@@ -429,8 +432,8 @@ function handleEdit(project) {
 // A new project's slug follows its title until edited; a saved one's address never changes by itself
 watch(
   () => form.value.title,
-  (title, previousTitle) => {
-    if (!editing.value?.id && form.value.slug === slugify(previousTitle)) {
+  (title) => {
+    if (!form.value.slugLocked) {
       form.value.slug = slugify(title)
       // Naive UI validates only on the field's own events, so an error shown before the fill would stay
       slugItemRef.value?.restoreValidation()
