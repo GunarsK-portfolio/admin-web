@@ -209,7 +209,8 @@ Output is in the `dist/` directory.
 ## Deployment
 
 The `Dockerfile` builds the app and serves it with nginx as the non-root
-`nginx` user on port 8080.
+`nginx` user on port 8080. Browsers keep the hashed files under `/assets/` for a
+year and ask for everything else again each time.
 
 ## API Integration
 
