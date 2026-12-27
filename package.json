@@ -40,7 +40,7 @@
     "eslint-plugin-vue": "^10.13.0",
     "husky": "^9.1.7",
     "jsdom": "^31.2.0",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.10.3",
     "vite": "^8.4.2",
